@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireMind | AI-Powered Candidate Screening</title>
+  <meta name="description" content="Screen CVs with transparent, evidence-based match reports. Upload a CV, paste a job description, and get actionable hiring insights." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- ─── HERO ─────────────────────────────────────────────── -->
+    <header class="hero">
+      <div class="hero-copy">
+        <div class="hero-header-row">
+          <div class="brand">
+            <span class="brand-icon">◆</span>
+            <span class="brand-name">HireMind</span>
+          </div>
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle dark mode">🌙</button>
+        </div>
+        <h1>AI-Powered<br>Candidate Screening.</h1>
+        <p class="lead">
+          Upload a CV, paste a job description, and get a transparent match report
+          with actionable hiring insights in seconds.
+        </p>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <div class="metric-icon">📊</div>
+          <div class="metric-body">
+            <strong>Transparent Scoring</strong>
+            <p>Weighted by skills, seniority, education, and evidence quality.</p>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📄</div>
+          <div class="metric-body">
+            <strong>PDF + DOCX</strong>
+            <p>Local-first document parsing with zero browser-side processing.</p>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🎯</div>
+          <div class="metric-body">
+            <strong>Actionable Insights</strong>
+            <p>Skill gaps, recommendations, improvement tips — all in one report.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ─── MAIN LAYOUT ──────────────────────────────────────── -->
+    <main class="layout">
+
+      <!-- INPUT PANEL -->
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2>Inputs</h2>
+          <p>Keep the job description concrete for the best match quality.</p>
+        </div>
+
+        <form id="analysis-form" class="form">
+          <label class="dropzone" for="cv-file">
+            <input id="cv-file" name="file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            <div class="dropzone-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <span class="dropzone-title">Upload CV</span>
+            <span class="dropzone-subtitle">PDF or DOCX, up to 10 MB</span>
+            <span id="file-name" class="file-name">No file selected</span>
+          </label>
+
+          <label class="field">
+            <span>Job description</span>
+            <textarea
+              id="job-description"
+              name="job_description"
+              rows="12"
+              placeholder="Paste the full job description here..."
+              required
+            ></textarea>
+          </label>
+
+          <div class="actions">
+            <button id="analyze-button" type="submit">
+              <span class="btn-icon">⚡</span>
+              Analyze Candidate
+            </button>
+            <p class="hint">Transparent scoring logic — every point is explainable.</p>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULTS PANEL -->
+      <section class="panel results-panel">
+        <div class="panel-header">
+          <h2>Analysis Report</h2>
+          <p>Score, skills, gaps, and actionable insights — all in one place.</p>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">📋</div>
+          <strong>No analysis yet.</strong>
+          <p>Upload a CV and paste a job description to generate your screening report.</p>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div id="loading-skeleton" class="loading-skeleton hidden">
+          <div class="skeleton-card">
+            <div class="skeleton-line w60"></div>
+            <div class="skeleton-line w40"></div>
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-line w80"></div>
+            <div class="skeleton-line w70"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line w50"></div>
+            <div class="skeleton-line w90"></div>
+            <div class="skeleton-line w60"></div>
+          </div>
+        </div>
+
+        <div id="results" class="results hidden">
+
+          <!-- VERDICT BANNER -->
+          <div id="verdict-banner" class="verdict-banner">
+            <span id="verdict-icon" class="verdict-icon">●</span>
+            <span id="verdict-text" class="verdict-text">—</span>
+          </div>
+
+          <!-- SCORE CARD -->
+          <div class="score-card">
+            <div class="score-left">
+              <span class="score-label">Fit Score</span>
+              <div class="score-ring-container">
+                <svg class="score-ring" viewBox="0 0 120 120">
+                  <circle class="score-ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle id="score-ring-fill" class="score-ring-fill" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="score-content">
+                  <span id="fit-score" class="score-value">0</span>
+                  <span class="score-scale">/100</span>
+                </div>
+              </div>
+              <p id="confidence" class="confidence"></p>
+              <div id="ats-guard-badge" class="ats-guard-badge">
+                <span class="ats-label">ATS Guard:</span>
+                <span id="ats-status" class="ats-status">—</span>
+              </div>
+            </div>
+            <div class="score-right">
+              <span class="brief-label">Executive Briefing</span>
+              <div id="summary" class="summary"></div>
+            </div>
+          </div>
+
+          <!-- SCORE BREAKDOWN -->
+          <div class="breakdown-card">
+            <div class="section-title">
+              <h3>Score Breakdown</h3>
+              <span>Transparent weighting</span>
+            </div>
+            <div id="breakdown-list" class="breakdown-list"></div>
+          </div>
+
+          <!-- STRENGTHS -->
+          <section id="strengths-panel" class="insight-panel strengths-panel hidden">
+            <div class="section-title">
+              <h3>💪 Candidate Strengths</h3>
+              <span>Key advantages</span>
+            </div>
+            <div id="strengths-list" class="insight-list"></div>
+          </section>
+
+          <!-- SKILLS GRID -->
+          <div class="grid-two">
+            <section class="subpanel">
+              <div class="section-title">
+                <h3>Matching Skills</h3>
+                <span>Click to highlight evidence</span>
+              </div>
+              <div id="matching-skills" class="chip-list"></div>
+            </section>
+
+            <section class="subpanel">
+              <div class="section-title">
+                <h3>Missing Skills</h3>
+                <span>Possible gaps</span>
+              </div>
+              <div id="missing-skills" class="chip-list muted"></div>
+            </section>
+          </div>
+
+          <!-- SKILL GAP ANALYSIS -->
+          <section id="skill-gap-panel" class="insight-panel gap-panel hidden">
+            <div class="section-title">
+              <h3>🎯 Skill Gap Analysis</h3>
+              <span>Importance level + learning path</span>
+            </div>
+            <div id="skill-gap-list" class="gap-list"></div>
+          </section>
+
+          <!-- WHAT-IF SIMULATOR -->
+          <section id="simulator-panel" class="subpanel hidden">
+            <div class="section-title">
+              <h3>🔮 What-If Simulator</h3>
+              <span>Click a missing skill to simulate adding it</span>
+            </div>
+            <div id="simulator-chips" class="chip-list simulator"></div>
+            <div id="simulator-feedback" class="simulator-feedback hidden">
+              <div class="sim-score-row">
+                <span class="sim-label">Simulated Score:</span>
+                <strong id="simulated-score-val" class="sim-val">0</strong>
+                <span id="simulated-gain" class="sim-gain">(+0)</span>
+              </div>
+              <button id="reset-simulation" class="reset-btn" type="button">Reset</button>
+            </div>
+          </section>
+
+          <!-- RECOMMENDATIONS -->
+          <section id="recommendations-panel" class="insight-panel rec-panel hidden">
+            <div class="section-title">
+              <h3>📋 Recruiter Recommendations</h3>
+              <span>Action items</span>
+            </div>
+            <div id="recommendations-list" class="insight-list"></div>
+          </section>
+
+          <!-- IMPROVEMENT TIPS -->
+          <section id="tips-panel" class="insight-panel tips-panel hidden">
+            <div class="section-title">
+              <h3>💡 CV Improvement Tips</h3>
+              <span>For the candidate</span>
+            </div>
+            <div id="tips-list" class="insight-list"></div>
+          </section>
+
+          <!-- EVIDENCE -->
+          <section class="subpanel">
+            <div class="section-title">
+              <h3>Evidence</h3>
+              <span>Grounded snippets from the CV</span>
+            </div>
+            <div id="evidence-list" class="evidence-list"></div>
+          </section>
+
+          <!-- EXTRACTION NOTES -->
+          <section class="subpanel">
+            <div class="section-title">
+              <h3>Extraction Notes</h3>
+              <span>Structured profile data</span>
+            </div>
+            <div id="profile-notes" class="profile-notes"></div>
+          </section>
+        </div>
+
+        <div id="error-box" class="error-box hidden"></div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>Built with <span class="footer-accent">◆</span> HireMind — Transparent AI Screening</p>
+    </footer>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+  <script src="/static/app.js"></script>
+</body>
+</html>

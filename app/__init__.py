@@ -1,0 +1,2 @@
+"""HireMind application package."""
+

@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+.DS_Store
+uploads/
+
+# System / Agent Artifacts
+walkthrough.md
+implementation_plan.md
+task.md
+design_strategy.md
+*.webp
+*.png
+*.mp4
+*.mov
